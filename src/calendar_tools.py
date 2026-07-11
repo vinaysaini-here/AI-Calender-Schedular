@@ -13,7 +13,7 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 
-SCOPES =["https://googleapis.com/auth/calender"]
+SCOPES =["https://www.googleapis.com/auth/calendar"]
 CREDENTIALS_FILE ="credentials.json"
 TOKEN_FILE = "token.json"
 CONTACT_FILE ="contacts.json"
@@ -37,7 +37,7 @@ def get_calender_service():
             with open(TOKEN_FILE,"w")as token:
                 token.write(creds.to_json())
 
-    service =build("calender","v3",credentials=creds)
+    service =build("calendar","v3",credentials=creds)
     return service
 
 
@@ -52,7 +52,7 @@ def lookup_contact(name: str)-> dict: # type: ignore
         with open(CONTACT_FILE, "r") as f:
             contacts = json.load(f)
         
-        key = name.strip.lower() # type: ignore
+        key = name.strip().lower() 
 
         if key in contacts:
             return {"status":"success","name":name,"email":contacts[key]}
@@ -66,7 +66,7 @@ def lookup_contact(name: str)-> dict: # type: ignore
 
 
 
-def check_availabilty(start_time:str , end_time:str) -> dict:
+def check_availability(start_time:str , end_time:str) -> dict:
     """
     Checks wheather the given tie slot conflicts with any existing event.
     """
@@ -113,7 +113,7 @@ def find_free_slots(time_min: str,time_max:str , duration_minutes: int=30) -> di
 
         range_start = datetime.datetime.fromisoformat(time_min)
         range_end = datetime.datetime.fromisoformat(time_max)
-        duration = datetime.timedelta(duration_minutes)
+        duration = datetime.timedelta(minutes=duration_minutes)
 
         busy_periods = []
         for slot in busy_slots:
@@ -138,7 +138,7 @@ def find_free_slots(time_min: str,time_max:str , duration_minutes: int=30) -> di
         if range_end - cursor>=duration:
             free_slots.append({
                 "start":cursor.isoformat(),
-                "end":cursor.isoformat(),
+                "end":range_end.isoformat(),
             })
 
         if not free_slots:
